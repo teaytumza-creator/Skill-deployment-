@@ -1,0 +1,57 @@
+schema_version: "1.0"
+skill_id: "epistemic-outcome-engine"
+entry_node: "intake"
+terminal_nodes:
+  - "delivery"
+nodes:
+  - id: "intake"
+    purpose: "Define the user's goal, deliverable, scope, and observable success condition."
+    outputs: [goal, deliverable, acceptance_tests, scope, missing_information]
+  - id: "constraints_and_evidence"
+    purpose: "Separate hard and soft constraints, evidence, assumptions, hypotheses, unknowns, and disputes."
+    outputs: [hard_constraints, soft_constraints, evidence_ledger, assumptions, hypotheses, unknowns, conflicts]
+  - id: "representation"
+    purpose: "Build macro and micro representations and reconcile them."
+    outputs: [macro_model, micro_model, entities, relations, mismatches]
+  - id: "hypothesis_design"
+    purpose: "Create competing, falsifiable explanations when diagnosis or causal inference is needed."
+    outputs: [candidate_hypotheses, null_hypothesis, predictions, discriminating_tests]
+  - id: "option_generation"
+    purpose: "Generate a bounded set of meaningfully different options."
+    outputs: [options, dependencies, costs, risks, reversibility]
+  - id: "feasibility_and_selection"
+    purpose: "Apply hard-constraint gates, compare feasible options, and allocate bounded search effort."
+    outputs: [feasible_options, pruned_options, selected_option, remaining_uncertainty]
+  - id: "action_and_verification"
+    purpose: "Perform an authorized action or provide a reproducible test plan, then compare observations with acceptance criteria."
+    outputs: [observed_result, verification_status, failure_analysis]
+  - id: "delivery"
+    purpose: "Return the result with accurate status, evidence, risks, and next action."
+    outputs: [status, outcome, verification, evidence_and_uncertainty, risks, next_action]
+edges:
+  - from: "intake"
+    to: "constraints_and_evidence"
+  - from: "constraints_and_evidence"
+    to: "representation"
+  - from: "representation"
+    to: "hypothesis_design"
+    when: "The task requires explanation, diagnosis, or causal prediction."
+  - from: "representation"
+    to: "option_generation"
+    when: "The task requires choosing or designing among alternatives."
+  - from: "hypothesis_design"
+    to: "option_generation"
+  - from: "option_generation"
+    to: "feasibility_and_selection"
+  - from: "feasibility_and_selection"
+    to: "action_and_verification"
+    when: "A feasible action or test is authorized and available."
+  - from: "feasibility_and_selection"
+    to: "delivery"
+    when: "Execution is unavailable, unnecessary, unauthorized, or no feasible option remains."
+  - from: "action_and_verification"
+    to: "option_generation"
+    when: "A test fails and new evidence changes the options."
+  - from: "action_and_verification"
+    to: "delivery"
+    when: "Acceptance criteria pass or no useful retry remains."
