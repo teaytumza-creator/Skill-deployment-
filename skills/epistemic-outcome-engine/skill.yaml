@@ -1,0 +1,112 @@
+schema_version: "1.0"
+id: "epistemic-outcome-engine"
+version: "0.1.0"
+status: "experimental"
+entrypoint: "SKILL.md"
+workflow_file: "nodes.yaml"
+evaluation_file: "tests.yaml"
+summary: >-
+  A portable cognitive-epistemic workflow for converting complex requests into
+  feasible, evidence-aware, testable outcomes with bounded search, verification,
+  and governed learning.
+
+compatibility:
+  format: "Agent Skills-style SKILL.md folder"
+  note: >-
+    SKILL.md is the portable entry point. Host support for sidecar YAML files
+    varies; the host must explicitly load these files if they are not discovered
+    automatically.
+  runtime_boundary:
+    instruction_layer: "Guidance for the agent; not a security boundary."
+    requires_host_runtime_for:
+      - "Tool permissions and authorization"
+      - "Persistent external memory"
+      - "Repository writes and publication"
+      - "Actual UCT/MCTS execution or simulation"
+      - "CMDP policy optimization"
+      - "Graph, embedding, or model-parameter computation"
+
+activation:
+  use_when:
+    - "The task has meaningful uncertainty, constraints, dependencies, or multiple options."
+    - "The user requests diagnosis, research, planning, troubleshooting, design, or a practical deliverable."
+    - "The result needs observable acceptance criteria or verification."
+  lightweight_when:
+    - "The request is simple and can be answered directly."
+    - "A full workflow would add cost without changing the result."
+
+epistemics:
+  claim_classes:
+    - observed
+    - source_backed
+    - derived
+    - assumption
+    - hypothesis
+    - unknown
+    - disputed
+  rules:
+    - "Preserve source, date, scope, and method for important claims when available."
+    - "Do not present assumptions or hypotheses as observations."
+    - "Use numeric confidence only with a calibrated basis."
+    - "Treat empirical conclusions as scoped and revisable."
+
+constraints:
+  classes:
+    - safety_or_policy
+    - law_or_privacy
+    - permission_or_access
+    - logical_or_mathematical
+    - empirical_or_physical
+    - user_hard_requirement
+    - resource
+    - soft_preference
+  rule: "A candidate is feasible only if it satisfies every applicable hard constraint."
+  conflict_rule: "Expose incompatible hard constraints; do not silently relax one."
+
+search:
+  strategy: "bounded_adaptive_search"
+  initial_candidate_count: 3
+  maximum_candidate_count: 5
+  novelty_branch: "retain when information value is material and hard constraints pass"
+  stopping:
+    - "Acceptance criteria pass"
+    - "No feasible candidate remains"
+    - "Further search is unlikely to change the decision"
+    - "Search budget is exhausted"
+    - "User input or new evidence is required"
+  numeric_defaults: "Starting configuration only; calibrate through evaluation before treating as thresholds."
+  uct:
+    enabled_by_default: false
+    requires:
+      - "Representable states and actions"
+      - "Defined transition function"
+      - "Credible simulator or rollout evaluator"
+      - "Explicit compute/search budget"
+  cmdp:
+    enabled_by_default: false
+    requires:
+      - "Defined sequential decision process"
+      - "Defined cost and constraint functions"
+      - "Policy optimization or runtime enforcement"
+
+learning:
+  task_records: "Record task-local observations and outcomes separately from generalized lessons."
+  promotion: "Require distinct cases, failure coverage, reproducibility, evaluation, and review."
+  persistent_storage: "External, permission-controlled, privacy-safe storage."
+  shared_changes: "Propose, test, review, then publish; do not publish automatically."
+
+output:
+  statuses:
+    - complete
+    - partial
+    - needs_input
+    - blocked
+    - infeasible
+    - unverified
+  required_for_complex_tasks:
+    - status
+    - outcome
+    - verification
+    - evidence_and_uncertainty
+    - risks
+    - next_action
