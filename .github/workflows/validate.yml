@@ -14,12 +14,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      # Fetch the branch ref rather than the event's raw commit SHA.
-      # This avoids checkout failures in repositories using SHA-256 object IDs.
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+      # Git checkout currently expects SHA-1 object IDs. Download the source
+      # archive through GitHub's API to support repositories using SHA-256.
+      - name: Download repository source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          GH_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GH_REPO/tarball/$GH_REF" \
+            | tar -xz --strip-components=1
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
