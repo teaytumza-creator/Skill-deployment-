@@ -1,14 +1,15 @@
 schema_version: "1.0"
 id: "epistemic-outcome-engine"
-version: "0.1.0"
+version: "0.2.0"
 status: "experimental"
 entrypoint: "SKILL.md"
 workflow_file: "nodes.yaml"
 evaluation_file: "tests.yaml"
 summary: >-
   A portable cognitive-epistemic workflow for converting complex requests into
-  feasible, evidence-aware, testable outcomes with bounded search, verification,
-  and governed learning.
+  feasible, evidence-aware, testable outcomes with bounded search, construction
+  from constraints when no option survives, observe-orient-decide-act turns with
+  belief updates, verification, and governed learning.
 
 compatibility:
   format: "Agent Skills-style SKILL.md folder"
@@ -25,12 +26,14 @@ compatibility:
       - "Actual UCT/MCTS execution or simulation"
       - "CMDP policy optimization"
       - "Graph, embedding, or model-parameter computation"
+      - "Automated evaluation of behavioral scenarios"
 
 activation:
   use_when:
     - "The task has meaningful uncertainty, constraints, dependencies, or multiple options."
     - "The user requests diagnosis, research, planning, troubleshooting, design, or a practical deliverable."
     - "The result needs observable acceptance criteria or verification."
+    - "No existing option satisfies the constraints and something must still be built."
   lightweight_when:
     - "The request is simple and can be answered directly."
     - "A full workflow would add cost without changing the result."
@@ -63,6 +66,15 @@ constraints:
   rule: "A candidate is feasible only if it satisfies every applicable hard constraint."
   conflict_rule: "Expose incompatible hard constraints; do not silently relax one."
 
+construction:
+  trigger: "empty_feasible_set"
+  precondition: "State what was searched, where, and why each existing candidate failed."
+  rules:
+    - "Every hard constraint is satisfied by construction, not by hope."
+    - "Each traded soft preference is named."
+    - "Each constructed candidate carries a kill test."
+    - "Hard-constraint collisions are reported, not constructed around."
+
 search:
   strategy: "bounded_adaptive_search"
   initial_candidate_count: 3
@@ -89,6 +101,16 @@ search:
       - "Defined cost and constraint functions"
       - "Policy optimization or runtime enforcement"
 
+loop:
+  turn: ["observe", "orient", "decide", "act"]
+  close: ["belief_before", "observation", "belief_after"]
+  belief_update:
+    direction: "In the direction the evidence pushes, proportional to how surprising it was under each live hypothesis."
+    scale_without_calibration: ["low", "medium", "high"]
+    forbidden: "Invented numeric probabilities without a calibrated basis."
+  guard: "A turn that produces no new observation, test, action, or decision is not a turn."
+  boundary: "The loop names a discipline for writing, not a mechanism that executed."
+
 learning:
   task_records: "Record task-local observations and outcomes separately from generalized lessons."
   promotion: "Require distinct cases, failure coverage, reproducibility, evaluation, and review."
@@ -110,3 +132,5 @@ output:
     - evidence_and_uncertainty
     - risks
     - next_action
+  constructed_addendum:
+    - construction_provenance
